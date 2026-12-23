@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YOUSSEF ACADEMY</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#0b0b0d;color:#f5f0e6;font-family:Arial,sans-serif}
+    main{max-width:520px;margin:7vh auto;padding:24px}section{background:#151518;border:1px solid #9d7b35;border-radius:18px;padding:24px}
+    h1{color:#d8b45b;text-align:center}p{color:#c9c3b7;line-height:1.7}input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid #65532e;background:#0e0e10;color:white}
+    button{background:#b38b39;color:#111;font-weight:bold;cursor:pointer}small{color:#d8b45b}#message{min-height:28px}
+  </style>
+</head>
+<body><main><section>
+  <h1>YOUSSEF ACADEMY</h1>
+  <p>بوابتك التعليمية — نموذج أولي لتسجيل الحسابات والدخول.</p>
+  <form id="register">
+    <h3>إنشاء حساب طالب</h3>
+    <input name="fullName" placeholder="الاسم بالكامل" required>
+    <input name="email" type="email" placeholder="البريد الإلكتروني" required>
+    <input name="password" type="password" minlength="10" placeholder="كلمة المرور (10 أحرف على الأقل)" required>
+    <select name="stage" required><option value="">اختر المرحلة</option><option>إعدادي</option><option>أولى ثانوي</option><option>ثانية ثانوي</option><option>ثالثة ثانوي</option><option>أخرى</option></select>
+    <button>إنشاء الحساب</button>
+  </form>
+  <hr>
+  <form id="login">
+    <h3>تسجيل الدخول</h3>
+    <input name="email" type="email" placeholder="البريد الإلكتروني" required>
+    <input name="password" type="password" placeholder="كلمة المرور" required>
+    <button>دخول</button>
+  </form>
+  <button id="me">عرض حسابي</button><button id="logout">تسجيل الخروج</button>
+  <p id="message" role="status"></p>
+  <small>هذه واجهة تشغيل أولية؛ يلزم دمجها مع تصميم ووظائف منصتك الحالية قبل الإطلاق.</small>
+</section></main>
+<script>
+const msg = document.getElementById('message');
+async function api(path, options={}) {
+  const r = await fetch(path, {credentials:'include', headers:{'Content-Type':'application/json'}, ...options});
+  const data = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.error || 'تعذر تنفيذ الطلب');
+  return data;
+}
+document.getElementById('register').onsubmit = async e => {
+  e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
+  try { const d=await api('/api/auth/register',{method:'POST',body:JSON.stringify(f)}); msg.textContent='مرحباً '+d.user.full_name; }
+  catch(err){msg.textContent=err.message;}
+};
+document.getElementById('login').onsubmit = async e => {
+  e.preventDefault(); const f=Object.fromEntries(new FormData(e.target));
+  try { const d=await api('/api/auth/login',{method:'POST',body:JSON.stringify(f)}); msg.textContent='أهلاً '+d.user.full_name; }
+  catch(err){msg.textContent=err.message;}
+};
+document.getElementById('me').onclick = async()=>{try{const d=await api('/api/auth/me');msg.textContent='الحساب: '+d.user.full_name+' — '+d.user.role;}catch(e){msg.textContent=e.message;}};
+document.getElementById('logout').onclick = async()=>{try{const d=await api('/api/auth/logout',{method:'POST'});msg.textContent=d.message;}catch(e){msg.textContent=e.message;}};
+</script></body></html>
